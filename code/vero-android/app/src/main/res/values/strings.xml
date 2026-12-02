@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="descricao_acessibilidade">O Vero lê o texto da tela e tira prints para checar se o post que você está vendo é confirmado, incoerente ou se não tem certeza. O texto vai ao Gemini (Google) só quando uma checagem é feita; nada é guardado fora do aparelho além disso.</string>
+</resources>
