@@ -16,13 +16,25 @@
 
 ## 1 · o fluxograma
 
-**o diagrama:** [link do arquitetura.md no seu repositório]
+**o diagrama:** [arquitetura.md](arquitetura.md), commit [preencha depois do commit]
+
+dois ramos: no **manual**, a pessoa toca na lupa (2a) e o caminho pula para o 5; no **automático**, a acessibilidade lê cada tela nova (2b a 4b) e só segue para o 5 se a triagem disser que há o que checar.
 
 | nº | passo | IA, regra ou pessoa | por que IA, e não uma regra (sem IA) |
 |:--|:--|:--|:--|
-| 1 | [o gesto de quem usa] | pessoa | |
-| 2 | [preencha] | | |
-| … | [o que volta para quem usa] | | |
+| 1 | a pessoa abre um app (Instagram, X, WhatsApp) e rola o feed | pessoa | |
+| 2a | **manual:** a pessoa toca na lupa flutuante | pessoa | |
+| 2b | **automático:** a acessibilidade lê o texto da tela nova | regra | |
+| 3b | **automático:** se a tela é a mesma da última checagem (horário e contadores, como curtidas, não contam como mudança), para aqui | regra | |
+| 4b | **automático:** triagem, o `gemini-3.5-flash-lite` responde SIM ou NAO à pergunta "há aqui uma afirmação factual que valha checar?"; se NAO, para aqui | IA | Uma lista de palavras pode acabar dando falso aval para postagens falsas |
+| 5 | o print da tela, convertido para tons de cinza | regra | |
+| 6 | o Tesseract tira o texto do print, inclusive o que está dentro de imagens e vídeos | IA | Acessibilidade cobre apenas conteúdos como legendas de postagens, a postagem em si não entra. |
+| 7 | se o texto é 85% parecido com o de uma checagem recente, reaproveita o veredito e pula para o 10 | regra | |
+| 8 | o Gemini busca na internet, compara o post com o que achou e devolve o rótulo e o tema do post | IA | Por quê alguns conteúdos podem estar na internet, mas não terem sido checados em uma base de checagem |
+| 9 | lê o rótulo e o tema na resposta, e as fontes nos metadados da busca (não no texto do modelo) | regra | |
+| 10 | envia o veredito, o tema e o app de origem ao servidor do Vero | regra | |
+| 11 | a lupa muda de cor: verde (confirmado), vermelho (incoerente), amarelo (não tem certeza) | regra | |
+| 12 | a pessoa toca na lupa e lê o aviso, com as fontes | pessoa | |
 
 ## 2 · as peças: o que entra, o que sai, onde roda e quanto custa
 
