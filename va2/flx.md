@@ -26,7 +26,7 @@ dois ramos: no **manual**, a pessoa toca na lupa (2a) e o caminho pula para o 5;
 | 2a | **manual:** a pessoa toca na lupa flutuante | pessoa | |
 | 2b | **automático:** a acessibilidade lê o texto da tela nova | regra | |
 | 3b | **automático:** se a tela é a mesma da última checagem (horário e contadores, como curtidas, não contam como mudança), para aqui | regra | |
-| 4b | **automático:** triagem, o `gemini-3.5-flash-lite` responde SIM ou NAO à pergunta "há aqui uma afirmação factual que valha checar?"; se NAO, para aqui | IA | Uma lista de palavras pode acabar dando falso aval para postagens falsas |
+| 4b | **automático:** triagem no celular, o Laya multilíngue responde sim ou não à pergunta "há aqui uma afirmação factual que valha checar?"; se não, para aqui | IA | Uma lista de palavras pode acabar dando falso aval para postagens falsas |
 | 5 | o print da tela, convertido para tons de cinza | regra | |
 | 6 | o Tesseract tira o texto do print, inclusive o que está dentro de imagens e vídeos | IA | Acessibilidade cobre apenas conteúdos como legendas de postagens, a postagem em si não entra. |
 | 7 | se o texto é 85% parecido com o de uma checagem recente, reaproveita o veredito e pula para o 10 | regra | |

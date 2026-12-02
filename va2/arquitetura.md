@@ -15,9 +15,9 @@ flowchart TD
 
     R2b --> R3b{3b · a tela mudou?}
     R3b -->|não| FIM1[para aqui]
-    R3b -->|sim| I4b{{4b · triagem: há afirmação que valha checar? gemini-3.5-flash-lite}}
-    I4b -->|NAO| FIM2[para aqui]
-    I4b -->|SIM| R5
+    R3b -->|sim| I4b{{4b · triagem no celular: há afirmação que valha checar? Laya multilíngue}}
+    I4b -->|não| FIM2[para aqui]
+    I4b -->|sim| R5
 
     P2a --> R5[5 · print da tela em tons de cinza]
     R5 --> I6{{6 · Tesseract: texto do print}}
