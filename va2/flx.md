@@ -16,7 +16,7 @@
 
 ## 1 · o fluxograma
 
-**o diagrama:** [arquitetura.md](arquitetura.md), commit [preencha depois do commit]
+**o diagrama:** [arquitetura.md](https://github.com/DaviPac/topicos-avancados-ia/blob/42108ea27b24406a200160269aaec42289e6a1ca/va2/arquitetura.md), commit [42108ea](https://github.com/DaviPac/topicos-avancados-ia/commit/42108ea27b24406a200160269aaec42289e6a1ca)
 
 dois ramos: no **manual**, a pessoa toca na lupa (2a) e o caminho pula para o 5; no **automático**, a acessibilidade lê cada tela nova (2b a 4b) e só segue para o 5 se a triagem disser que há o que checar.
 
