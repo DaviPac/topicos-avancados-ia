@@ -1,0 +1,44 @@
+plugins {
+    id "com.android.application"
+}
+
+// a chave do Gemini vem do segredos.env da raiz do workspace (gitignorado) e entra só no
+// APK local; ela também pode ser trocada na tela do app.
+def segredos = new Properties()
+def arquivoSegredos = rootProject.file("../../segredos.env")
+if (arquivoSegredos.exists()) arquivoSegredos.withInputStream { segredos.load(it) }
+def chave = (segredos.getProperty("GEMINI_API_KEY") ?: "").replace('"', '')
+
+android {
+    namespace "br.ufrpe.vero.app"
+    compileSdk 35
+    buildToolsVersion "35.0.1"
+
+    defaultConfig {
+        applicationId "br.ufrpe.vero.app"
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName "0.1"
+        buildConfigField "String", "GEMINI_KEY_PADRAO", "\"${chave}\""
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    androidResources {
+        noCompress "traineddata"
+    }
+}
+
+dependencies {
+    implementation "cz.adaptech.tesseract4android:tesseract4android:4.9.0"
+    testImplementation "junit:junit:4.13.2"
+    testImplementation "org.json:json:20240303"
+}

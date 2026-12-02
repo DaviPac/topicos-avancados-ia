@@ -1,0 +1,82 @@
+package br.ufrpe.vero.app.servico;
+
+import android.content.Context;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.ColorMatrix;
+import android.graphics.ColorMatrixColorFilter;
+import android.graphics.Paint;
+
+import com.googlecode.tesseract.android.TessBaseAPI;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
+
+/**
+ * OCR do print com o Tesseract (Tesseract4Android), depois de passar a imagem para tons de
+ * cinza, como os prints do tec. Não é thread-safe: use sempre da mesma thread.
+ */
+public final class Ocr {
+
+    private final Context contexto;
+    private TessBaseAPI tess;
+    private String idiomasCarregados = "";
+
+    public Ocr(Context contexto) {
+        this.contexto = contexto.getApplicationContext();
+    }
+
+    public String ler(Bitmap print, String idiomas) throws Exception {
+        if (tess == null || !idiomas.equals(idiomasCarregados)) iniciar(idiomas);
+        Bitmap cinza = tonsDeCinza(print);
+        tess.setImage(cinza);
+        String texto = tess.getUTF8Text();
+        tess.clear();
+        cinza.recycle();
+        return texto == null ? "" : texto.trim();
+    }
+
+    /** O mesmo que Image.convert('L') do Pillow, feito com uma ColorMatrix sem saturação. */
+    public static Bitmap tonsDeCinza(Bitmap original) {
+        Bitmap cinza = Bitmap.createBitmap(original.getWidth(), original.getHeight(),
+                Bitmap.Config.ARGB_8888);
+        ColorMatrix m = new ColorMatrix();
+        m.setSaturation(0);
+        Paint p = new Paint();
+        p.setColorFilter(new ColorMatrixColorFilter(m));
+        new Canvas(cinza).drawBitmap(original, 0, 0, p);
+        return cinza;
+    }
+
+    public void fechar() {
+        if (tess != null) tess.recycle();
+        tess = null;
+    }
+
+    private void iniciar(String idiomas) throws Exception {
+        fechar();
+        File pasta = new File(contexto.getFilesDir(), "tesseract");
+        for (String idioma : idiomas.split("\\+")) copiarModelo(pasta, idioma);
+        tess = new TessBaseAPI();
+        if (!tess.init(pasta.getAbsolutePath(), idiomas)) {
+            tess.recycle();
+            tess = null;
+            throw new IllegalStateException("Tesseract não iniciou (" + idiomas + ")");
+        }
+        idiomasCarregados = idiomas;
+    }
+
+    private void copiarModelo(File pasta, String idioma) throws Exception {
+        File arquivo = new File(pasta, "tessdata/" + idioma + ".traineddata");
+        if (arquivo.exists()) return;
+        arquivo.getParentFile().mkdirs();
+        try (InputStream in = contexto.getAssets().open("tessdata/" + idioma + ".traineddata");
+             OutputStream out = new FileOutputStream(arquivo)) {
+            byte[] buf = new byte[8192];
+            int n;
+            while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+        }
+    }
+}
