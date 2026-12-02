@@ -189,6 +189,6 @@ por que discordo):
 
 **a minha resposta à rodada 2, sem IA** (uma linha por item):
 
-1. [preencha]
-2. [preencha]
-3. [preencha]
+1. Nada mudou, a medição foi feito a mão, é fato conhecido que modelos pequenos são mais fracos, e o guia continua indisponível.
+2. Nada mudou, o item 2 passou sem ressalvas
+3. A busca na internet é uma modificação mínima, a entrada contina igual, só adiciona uma camada de confiança a mais quando a checagem não está disponível. Foram adicionados mesma quantidade de casos verdadeiros. A fonte não é requisito obrigatório. A legenda desmentindo um post falso foi censurada para não afetar a checagem. As fontes mudarem entre as rodadas não é problema, fontes diferentes podem abordar a mesma notícia. Conversão para cinza é algo fora da tecnologia atual, a tecnologia já espera prints preparados. Sobre o tom de funcionou, no $3 o veredito sai corretamente pois, tal como uma LLM consegue entender frases com erros de gramática, erros esporádicos podem ser ignorados pelo modelo, ou até podem ser capaz de inferir o que deveria estar no lugar da palavra incorreta. Sobre o $5, está junto do 3, a técnica acertou todos os vereditos. O claude foi utilizado para rodar os comandos, mas tudo "sem IA" foi escrito a mão por mim.
