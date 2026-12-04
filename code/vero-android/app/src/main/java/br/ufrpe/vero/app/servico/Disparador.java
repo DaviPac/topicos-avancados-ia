@@ -8,11 +8,12 @@ import java.util.concurrent.Executors;
 
 import br.ufrpe.vero.app.captura.TextoDaTela;
 import br.ufrpe.vero.app.core.DetectorDeMudanca;
+import br.ufrpe.vero.app.core.Estado;
 import br.ufrpe.vero.app.core.Modo;
 import br.ufrpe.vero.app.core.Triagem;
 import br.ufrpe.vero.app.core.TriagemLocal;
 
-/** Decide quando checar, conforme o modo. O manual (lupa) vale em todos os modos. */
+/** Decide quando checar, conforme o modo. O toque no Vero do notch vale em todos os modos. */
 final class Disparador implements TextoDaTela.Ouvinte {
 
     private static final long PARADA_DE_ROLAGEM_MS = 2500;
@@ -37,7 +38,7 @@ final class Disparador implements TextoDaTela.Ouvinte {
         this.modo = modo;
         ativo = true;
         triagem = config.triagemPorModelo()
-                ? new TriagemPorModelo(checador.gemini()) : new TriagemLocal(60);
+                ? new TriagemPorModelo(checador.provedores()) : new TriagemLocal(60);
         if (modo == Modo.INTERVALO || modo == Modo.INTERVALO_MUDANCA) {
             handler.postDelayed(tique, config.intervaloSegundos() * 1000L);
         }
@@ -97,7 +98,12 @@ final class Disparador implements TextoDaTela.Ouvinte {
     private void avaliarAutomatico(String texto) {
         if (checador.ocupado() || !mudanca.mudou(texto)) return;
         triagemExecutor.execute(() -> {
-            if (!ativo || !triagem.deveChecar(texto)) return;
+            if (!ativo) return;
+            Humor.publicar(Estado.PENSANDO, "com " + triagem.nome());
+            if (!triagem.deveChecar(texto)) {
+                Humor.publicar(Estado.OCIOSO, "nada que valha checar");
+                return;
+            }
             handler.post(() -> {
                 if (ativo) servico.checarAgora("automatico", texto);
             });

@@ -4,15 +4,16 @@ import android.app.Activity;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.view.Gravity;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
+import br.ufrpe.vero.app.core.Estado;
 import br.ufrpe.vero.app.core.Veredito;
 import br.ufrpe.vero.app.servico.Historico;
-import br.ufrpe.vero.app.servico.LupaFlutuante;
 
-/** O que a lupa mostra ao ser aberta: o rótulo, as fontes da busca e o texto lido. */
+/** O veredito aberto: o rosto com a cara do rótulo, as fontes, a resposta e o texto lido. */
 public final class ResultadoActivity extends Activity {
 
     public static final String EXTRA_INDICE = "indice";
@@ -20,33 +21,59 @@ public final class ResultadoActivity extends Activity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
-        Veredito v = new Historico(this).item(getIntent().getIntExtra(EXTRA_INDICE, 0));
-        LinearLayout tela = Componentes.coluna(this);
+        Componentes.janelaEscura(this);
+        int indice = getIntent().getIntExtra(EXTRA_INDICE, 0);
+        Veredito v = new Historico(this).item(indice);
+        LinearLayout t = Componentes.coluna(this);
+        t.setPadding(dp(16), dp(40), dp(16), dp(24));
         if (v == null) {
-            tela.addView(Componentes.titulo(this, "Nenhuma checagem ainda"));
+            t.addView(Componentes.titulo(this, "Nenhuma checagem ainda", 22));
         } else {
-            TextView rotulo = Componentes.titulo(this, "Veredito: " + v.rotulo.texto);
-            rotulo.setTextColor(LupaFlutuante.corDe(v.rotulo));
-            tela.addView(rotulo);
-            tela.addView(Componentes.texto(this, "origem: " + v.origem + " · "
-                    + (v.duracaoMs / 1000) + " s"));
-            tela.addView(Componentes.titulo(this, "Fontes da busca"));
+            LinearLayout heroi = Componentes.cartao(this);
+            heroi.setGravity(Gravity.CENTER_HORIZONTAL);
+            heroi.setBackground(Tema.fundo(android.graphics.Color.BLACK, dp(28)));
+            RostoView rosto = new RostoView(this);
+            rosto.setEstado(Estado.deVeredito(v));
+            heroi.addView(rosto, new LinearLayout.LayoutParams(dp(150), dp(80)));
+            TextView rotulo = Componentes.titulo(this, v.rotulo.texto, 26);
+            rotulo.setTextColor(Tema.corDoRotulo(v.rotulo));
+            heroi.addView(rotulo);
+            heroi.addView(Componentes.legenda(this, v.origem + " · " + (v.duracaoMs / 1000) + " s"));
+            t.addView(heroi);
+            t.addView(Componentes.botaoPrincipal(this, "Conversar sobre isso", x -> startActivity(
+                    new Intent(this, ChatActivity.class).putExtra(ChatActivity.EXTRA_INDICE, indice))),
+                    Componentes.margens(this, 0, 12, 0, 0));
+            t.addView(Componentes.secao(this, "Fontes da busca"));
             if (v.fontes.isEmpty()) {
-                tela.addView(Componentes.texto(this, "O modelo não buscou na internet nesta "
-                        + "checagem: o veredito não tem fonte."));
+                t.addView(Componentes.legenda(this, "O modelo não buscou na internet nesta checagem: "
+                        + "o veredito não tem fonte."));
             }
             for (Veredito.Fonte f : v.fontes) {
-                tela.addView(Componentes.botao(this, f.titulo, x -> startActivity(
-                        new Intent(Intent.ACTION_VIEW, Uri.parse(f.link)))));
+                TextView fonte = Componentes.botao(this, "↗  " + f.titulo, x -> startActivity(
+                        new Intent(Intent.ACTION_VIEW, Uri.parse(f.link))));
+                fonte.setGravity(Gravity.START);
+                t.addView(fonte, Componentes.margens(this, 0, 6, 0, 0));
             }
-            tela.addView(Componentes.titulo(this, "Resposta do modelo"));
-            tela.addView(Componentes.texto(this, v.respostaDoModelo));
-            tela.addView(Componentes.titulo(this, "Texto lido"));
-            tela.addView(Componentes.texto(this, v.textoLido));
+            t.addView(Componentes.secao(this, "Resposta do modelo"));
+            t.addView(bloco(v.respostaDoModelo));
+            t.addView(Componentes.secao(this, "Texto lido da tela"));
+            t.addView(bloco(v.textoLido));
         }
-        tela.addView(Componentes.botao(this, "Fechar", x -> finish()));
-        ScrollView rolagem = new ScrollView(this);
-        rolagem.addView(tela);
-        setContentView(rolagem);
+        t.addView(Componentes.botao(this, "Fechar", x -> finish()), Componentes.margens(this, 0, 20, 0, 0));
+        ScrollView s = new ScrollView(this);
+        s.addView(t);
+        setContentView(s);
+    }
+
+    private LinearLayout bloco(String texto) {
+        LinearLayout c = Componentes.cartao(this);
+        TextView tv = Componentes.texto(this, texto);
+        tv.setTextIsSelectable(true);
+        c.addView(tv);
+        return c;
+    }
+
+    private int dp(int v) {
+        return Componentes.dp(this, v);
     }
 }

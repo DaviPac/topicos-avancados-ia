@@ -3,46 +3,15 @@ package br.ufrpe.vero.app.servico;
 import android.content.Context;
 import android.content.SharedPreferences;
 
-import br.ufrpe.vero.app.BuildConfig;
 import br.ufrpe.vero.app.core.Modo;
 
 /** As escolhas do usuário, guardadas no aparelho. */
-public final class Config implements ClienteGemini.Ajustes {
+public final class Config {
 
     private final SharedPreferences p;
 
     public Config(Context c) {
         p = c.getSharedPreferences("vero", Context.MODE_PRIVATE);
-    }
-
-    @Override
-    public String chave() {
-        String k = p.getString("chave", "");
-        return k.isEmpty() ? BuildConfig.GEMINI_KEY_PADRAO : k;
-    }
-
-    public void setChave(String k) {
-        p.edit().putString("chave", k.trim()).apply();
-    }
-
-    /** Modelo da checagem: o mesmo do tec. */
-    @Override
-    public String modelo() {
-        return p.getString("modelo", "gemini-4-hydrogen");
-    }
-
-    public void setModelo(String m) {
-        p.edit().putString("modelo", m.trim()).apply();
-    }
-
-    /** Modelo pequeno da triagem do modo automático. */
-    @Override
-    public String modeloTriagem() {
-        return p.getString("modeloTriagem", "gemini-3.5-flash-lite");
-    }
-
-    public void setModeloTriagem(String m) {
-        p.edit().putString("modeloTriagem", m.trim()).apply();
     }
 
     public boolean triagemPorModelo() {

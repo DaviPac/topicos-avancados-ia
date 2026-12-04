@@ -1,40 +1,49 @@
 # code/vero-android
 
-> O app Android do Vero: a técnica do tec (print em cinza → Tesseract → Gemini com busca)
-> disparada por vários modos. Java, sem XML de layout; `minSdk 26`, `targetSdk 35`.
+> O Vero para Android: um companheiro no notch da câmera que usa a técnica do tec (print em
+> cinza → Tesseract → modelo do provedor ativo) e conversa sobre o que leu. Java, sem XML de
+> layout; `minSdk 26`, `targetSdk 35`.
 
 ## pacotes (`app/src/main/java/br/ufrpe/vero/app/`)
 
 - `core/`: lógica pura, testada na JVM (`app/src/test`).
-  - `Veredito`: o resultado de uma checagem.
-  - `LeitorDeVeredito`: lê o rótulo e as fontes da resposta da API.
-  - `Prompts`: os prompts; o da checagem é igual ao do tec.
-  - `DetectorDeMudanca`: diz se a tela mudou.
-  - `CacheDeVereditos`.
-  - `Triagem` e `TriagemLocal`: a triagem, com as regras locais.
-  - `Modo`: os modos.
+  - `Veredito`, `LeitorDeVeredito`, `Prompts` (checagem, triagem, conversa).
+  - `DetectorDeMudanca`, `CacheDeVereditos`, `Triagem` e `TriagemLocal`, `Modo`.
+  - `Estado`: o que o Vero está fazendo; é o que o rosto mostra.
+- `core/provedor/`: as rotas de modelo, no espírito do DeepSeek Harness.
+  - `Provedor` e `Predefinicoes`.
+  - `Adaptador`: monta o pedido e lê a resposta por protocolo, com `AdaptadorGemini`,
+    `AdaptadorOpenAi` e `AdaptadorAnthropic`. Não faz rede.
+  - `Mensagem`.
 - `captura/`: como o app vê a tela.
-  - `VeroAcessibilidade`: o serviço de acessibilidade. Lê o texto da tela e tira prints no
-    Android 11+.
-  - `TextoDaTela`: o barramento por onde o texto lido chega ao resto do app.
-  - `CapturaPorAcessibilidade` e `CapturaPorProjecao`: as duas formas de tirar o print.
+  - `VeroAcessibilidade` e `TextoDaTela`.
+  - `CapturaPorAcessibilidade` e `CapturaPorProjecao`.
 - `servico/`: o que roda em segundo plano.
   - `VeroServico`: o serviço em primeiro plano.
   - `Disparador`: a lógica de cada modo.
-  - `Checador`: o caminho OCR → Gemini.
-  - `ClienteGemini`: a REST v1 da Gemini API.
-  - `TriagemPorModelo`, `Ocr`, `Config`, `Historico`, `Notificador`.
-  - `LupaFlutuante`: a lupa sobre os outros apps.
+  - `Checador`.
+  - `ClienteModelo`: faz o HTTP para qualquer adaptador.
+  - `Provedores`: os provedores guardados e o ativo.
+  - `Conversa`: as falas e o contexto (tela e veredito).
+  - `Humor`: o barramento do `Estado`.
+  - `Notch`: a janela no recorte da câmera.
+  - `Ocr`, `Config`, `Historico`, `Notificador`, `TriagemPorModelo`.
 - `ui/`: as telas.
-  - `MainActivity`, `Permissoes`, `ListaDoHistorico`, `ResultadoActivity`.
-  - `PermissaoProjecaoActivity`: pede a gravação de tela.
-  - `CompartilharActivity`: o modo "compartilhar".
-  - `BlocoRapido`: o bloco das configurações rápidas.
+  - `Tema`, `Componentes`.
+  - `RostoView`: o rostinho desenhado.
+  - `Ilha`: o conteúdo do notch, fechado e aberto.
+  - `MainActivity` e as abas `PaginaInicio`, `PaginaModos`, `PaginaModelos`,
+    `PaginaHistorico`.
+  - `ProvedorActivity`, `ChatActivity`, `ResultadoActivity`.
+  - `Permissoes`, `PermissaoProjecaoActivity`, `CompartilharActivity`, `BlocoRapido`.
 
 ## regras
 
-- A chave do Gemini nunca vai para o git: ela vem do `segredos.env` e entra no
-  `BuildConfig`, ou é digitada na tela do app.
+- Nenhuma chave vai para o git. A do Gemini vem do `segredos.env` e entra no `BuildConfig`;
+  as outras são digitadas no app.
 - Lógica nova que não dependa do Android vai em `core/`, com teste.
+- Um protocolo novo é um `Adaptador` novo em `core/provedor`, com teste do pedido e da
+  resposta. O `ClienteModelo` não muda.
 - As fontes vêm sempre dos metadados da busca, e não do texto do modelo: o tec mostrou que o
   link escrito pelo modelo pode ser inventado.
+- Quem trabalha publica o `Estado` no `Humor`, e a interface só escuta.
