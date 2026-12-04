@@ -12,6 +12,34 @@ public final class Prompts {
                 + textoDoPost;
     }
 
+    /** Para provedores sem busca na internet: o modelo julga só com o que sabe. */
+    public static String checagemSemBusca(String textoDoPost) {
+        return "Sem acesso à internet, com o que você sabe, diga se o post abaixo é: "
+                + "confirmado, incoerente ou não tem certeza. Se for algo recente demais para "
+                + "você saber, diga não tem certeza. Responda em uma linha: "
+                + "\"veredito: <rótulo>\".\n\n" + textoDoPost;
+    }
+
+    /** As instruções da conversa, com a tela e o veredito no contexto. */
+    public static String sistemaDaConversa(String textoDaTela, Veredito v) {
+        StringBuilder sb = new StringBuilder("Você é o Vero, um companheiro de checagem de "
+                + "fatos que mora no notch do celular. Fale em português, curto e simpático, "
+                + "sem inventar fatos nem links. Se não souber, diga. Ajude a pessoa a entender "
+                + "o post que estava na tela e o veredito da lupa.");
+        if (textoDaTela != null && !textoDaTela.trim().isEmpty()) {
+            sb.append("\n\n## texto da tela (lido por OCR, pode ter erros)\n")
+                    .append(textoDaTela.trim());
+        }
+        if (v != null) {
+            sb.append("\n\n## veredito da lupa\n").append(v.rotulo.texto)
+                    .append("\n\n## resposta do modelo na checagem\n").append(v.respostaDoModelo);
+            for (Veredito.Fonte f : v.fontes) {
+                sb.append("\n- fonte: ").append(f.titulo).append(" (").append(f.link).append(")");
+            }
+        }
+        return sb.toString();
+    }
+
     public static String triagem(String textoDaTela) {
         return "Você faz a triagem de um verificador de fatos. Leia o texto de uma tela de "
                 + "celular abaixo e responda só SIM ou NAO: há nele uma afirmação factual "
