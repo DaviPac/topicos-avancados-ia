@@ -25,7 +25,7 @@ public final class ResultadoActivity extends Activity {
         int indice = getIntent().getIntExtra(EXTRA_INDICE, 0);
         Veredito v = new Historico(this).item(indice);
         LinearLayout t = Componentes.coluna(this);
-        t.setPadding(dp(16), dp(40), dp(16), dp(24));
+        t.setPadding(dp(16), dp(16), dp(16), dp(24));
         if (v == null) {
             t.addView(Componentes.titulo(this, "Nenhuma checagem ainda", 22));
         } else {
@@ -87,6 +87,7 @@ public final class ResultadoActivity extends Activity {
         ScrollView s = new ScrollView(this);
         s.addView(t);
         setContentView(s);
+        Componentes.encaixar(s);
     }
 
     private LinearLayout bloco(String texto) {

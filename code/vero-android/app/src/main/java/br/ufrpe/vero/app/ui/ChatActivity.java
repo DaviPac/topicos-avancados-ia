@@ -5,7 +5,6 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.Gravity;
-import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
 import android.widget.HorizontalScrollView;
 import android.widget.LinearLayout;
@@ -55,7 +54,7 @@ public final class ChatActivity extends Activity implements Humor.Ouvinte {
         tela.setBackgroundColor(Tema.FUNDO);
         LinearLayout topo = new LinearLayout(this);
         topo.setGravity(Gravity.CENTER_VERTICAL);
-        topo.setPadding(dp(16), dp(36), dp(16), dp(8));
+        topo.setPadding(dp(16), dp(12), dp(16), dp(8));
         rosto = new RostoView(this);
         topo.addView(rosto, new LinearLayout.LayoutParams(dp(64), dp(40)));
         LinearLayout nomes = new LinearLayout(this);
@@ -89,6 +88,7 @@ public final class ChatActivity extends Activity implements Humor.Ouvinte {
         tela.addView(rolarSugestoes, Componentes.margens(this, 12, 0, 12, 4));
         tela.addView(barraDeEnvio());
         setContentView(tela);
+        Componentes.encaixar(tela);
         redesenhar();
     }
 
@@ -97,9 +97,13 @@ public final class ChatActivity extends Activity implements Humor.Ouvinte {
         barra.setGravity(Gravity.CENTER_VERTICAL);
         barra.setPadding(dp(12), dp(6), dp(12), dp(14));
         entrada = Componentes.campo(this, "Pergunte ao Vero…");
-        entrada.setImeOptions(EditorInfo.IME_ACTION_SEND);
-        entrada.setSingleLine(true);
-        entrada.setOnEditorActionListener((v, acao, e) -> { enviar(entrada.getText().toString()); return true; });
+        entrada.setInputType(android.text.InputType.TYPE_CLASS_TEXT
+                | android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
+                | android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE);
+        entrada.setMinLines(1);
+        entrada.setMaxLines(4);
+        entrada.setFocusable(true);
+        entrada.setFocusableInTouchMode(true);
         barra.addView(entrada, new LinearLayout.LayoutParams(0, -2, 1));
         TextView enviar = Componentes.botaoPrincipal(this, "↑", v -> enviar(entrada.getText().toString()));
         barra.addView(enviar, Componentes.margens(this, 8, 0, 0, 0));

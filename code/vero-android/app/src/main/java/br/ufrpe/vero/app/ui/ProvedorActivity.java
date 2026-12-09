@@ -47,7 +47,7 @@ public final class ProvedorActivity extends Activity {
         id = p.id;
         protocolo = p.protocolo;
         LinearLayout t = Componentes.coluna(this);
-        t.setPadding(dp(16), dp(40), dp(16), dp(24));
+        t.setPadding(dp(16), dp(16), dp(16), dp(24));
         t.addView(Componentes.titulo(this, p.nome.isEmpty() ? "Novo provedor" : p.nome, 26));
         nome = campo(t, "Nome", p.nome, InputType.TYPE_CLASS_TEXT);
         t.addView(Componentes.secao(this, "Protocolo"));
@@ -78,6 +78,7 @@ public final class ProvedorActivity extends Activity {
         ScrollView s = new ScrollView(this);
         s.addView(t);
         setContentView(s);
+        Componentes.encaixar(s);
     }
 
     private Provedor daPredefinicao(String modelo) {

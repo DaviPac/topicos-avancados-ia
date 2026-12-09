@@ -22,6 +22,29 @@ final class Componentes {
         if (a.getActionBar() != null) a.getActionBar().hide();
     }
 
+    /**
+     * Encaixa a tela entre as barras do sistema e o teclado. Com targetSdk 35, o Android 15+
+     * desenha o app por trás das barras e ignora o adjustResize: sem isto, a barra de digitar
+     * da conversa ficava atrás da barra de navegação e do teclado, e não dava para digitar.
+     */
+    static void encaixar(View raiz) {
+        raiz.setOnApplyWindowInsetsListener((v, in) -> {
+            int esq, cima, dir, baixo;
+            if (android.os.Build.VERSION.SDK_INT >= 30) {
+                android.graphics.Insets s = in.getInsets(android.view.WindowInsets.Type.systemBars()
+                        | android.view.WindowInsets.Type.displayCutout()
+                        | android.view.WindowInsets.Type.ime());
+                esq = s.left; cima = s.top; dir = s.right; baixo = s.bottom;
+            } else {
+                esq = in.getSystemWindowInsetLeft(); cima = in.getSystemWindowInsetTop();
+                dir = in.getSystemWindowInsetRight(); baixo = in.getSystemWindowInsetBottom();
+            }
+            v.setPadding(esq, cima, dir, baixo);
+            return in;
+        });
+        raiz.requestApplyInsets();
+    }
+
     static LinearLayout coluna(Context c) {
         LinearLayout l = new LinearLayout(c);
         l.setOrientation(LinearLayout.VERTICAL);

@@ -45,6 +45,7 @@ public final class MainActivity extends Activity {
         for (int i = 0; i < ABAS.length; i++) barra.addView(botaoDaAba(i), new LinearLayout.LayoutParams(0, -2, 1));
         tela.addView(barra);
         setContentView(tela);
+        Componentes.encaixar(tela);
         if (b != null) aba = b.getInt("aba", 0);
         mostrar(aba);
     }
@@ -79,7 +80,7 @@ public final class MainActivity extends Activity {
         ScrollView rolagem = new ScrollView(this);
         rolagem.setFillViewport(true);
         View v = atual.criar();
-        v.setPadding(dp(16), dp(40), dp(16), dp(24));
+        v.setPadding(dp(16), dp(16), dp(16), dp(24));
         rolagem.addView(v);
         conteudo.removeAllViews();
         conteudo.addView(rolagem);
