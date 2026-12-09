@@ -45,8 +45,15 @@ public final class ResultadoActivity extends Activity {
                     Componentes.margens(this, 0, 12, 0, 0));
             t.addView(Componentes.secao(this, "Fontes da busca"));
             if (v.fontes.isEmpty()) {
-                t.addView(Componentes.legenda(this, "O modelo não buscou na internet nesta checagem: "
-                        + "o veredito não tem fonte."));
+                t.addView(Componentes.legenda(this, v.buscaLigada
+                        ? "A busca estava ligada, mas o modelo não buscou"
+                        + (v.tentativas > 1 ? " nem na segunda tentativa" : "")
+                        + ": o veredito não tem fonte."
+                        : "A busca na internet está DESLIGADA neste provedor (aba Modelos): o modelo "
+                        + "julgou só com o que sabe, e um post recente tende a sair \"não tem certeza\"."));
+            } else if (v.tentativas > 1) {
+                t.addView(Componentes.legenda(this, "Na primeira tentativa o modelo não buscou; "
+                        + "o Vero pediu de novo, e ele buscou."));
             }
             for (Veredito.Fonte f : v.fontes) {
                 TextView fonte = Componentes.botao(this, "↗  " + f.titulo, x -> startActivity(

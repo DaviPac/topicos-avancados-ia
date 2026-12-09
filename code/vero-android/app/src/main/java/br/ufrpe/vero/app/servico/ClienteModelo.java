@@ -32,14 +32,25 @@ public final class ClienteModelo {
         long inicio = System.currentTimeMillis();
         try {
             boolean busca = p.buscaNaWeb;
-            String prompt = busca ? Prompts.checagem(texto) : Prompts.checagemSemBusca(texto);
-            Adaptador.Resposta r = gerar(p, p.modeloChecagem, null,
-                    Collections.singletonList(Mensagem.usuario(prompt)), busca, 90_000);
-            return new Veredito(LeitorDeVeredito.rotulo(r.texto), r.texto, r.fontes, texto,
-                    origem, inicio, System.currentTimeMillis() - inicio);
+            Veredito v = uma(p, busca ? Prompts.checagem(texto) : Prompts.checagemSemBusca(texto),
+                    busca, texto, origem, inicio);
+            if (Prompts.deveInsistir(v, busca)) {
+                v = uma(p, Prompts.checagemInsistindo(texto), true, texto, origem, inicio);
+                v.tentativas = 2;
+            }
+            v.buscaLigada = busca;
+            return v;
         } catch (Exception e) {
             return Veredito.erro(String.valueOf(e.getMessage()), texto, origem);
         }
+    }
+
+    private static Veredito uma(Provedor p, String prompt, boolean busca, String texto,
+                                String origem, long inicio) throws Exception {
+        Adaptador.Resposta r = gerar(p, p.modeloChecagem, null,
+                Collections.singletonList(Mensagem.usuario(prompt)), busca, 90_000);
+        return new Veredito(LeitorDeVeredito.rotulo(r.texto), r.texto, r.fontes, texto,
+                origem, inicio, System.currentTimeMillis() - inicio);
     }
 
     public static boolean triagem(Provedor p, String texto) throws Exception {

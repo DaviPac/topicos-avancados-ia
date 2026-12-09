@@ -64,6 +64,20 @@ public class LimpezaDeTextoTest {
         assertEquals("texto normal aqui", r.texto);
     }
 
+    /**
+     * Bug achado no print do ENEM: o Tesseract quebra "questão 52 do ENEM 2026!" em duas linhas,
+     * e a limpeza tirava "2026!" (sem letras), mudando o que o post diz.
+     */
+    @Test
+    public void numeroBemLidoNumaLinhaSoFica() {
+        LimpezaDeTexto.Resultado r = LimpezaDeTexto.limpar(List.of(
+                new LimpezaDeTexto.Linha("questão 52 do ENEM", 96),
+                new LimpezaDeTexto.Linha("2026!", 96),
+                new LimpezaDeTexto.Linha("R$ 5,51", 92),
+                new LimpezaDeTexto.Linha("104", 40)), null);
+        assertEquals("questão 52 do ENEM\n2026!\nR$ 5,51", r.texto);
+    }
+
     @Test
     public void linhaRepetidaEntraUmaVez() {
         LimpezaDeTexto.Resultado r = LimpezaDeTexto.limpar(

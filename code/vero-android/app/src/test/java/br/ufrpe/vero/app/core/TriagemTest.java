@@ -50,6 +50,22 @@ public class TriagemTest {
                 Prompts.checagem("X"));
     }
 
+    /** Caso do ENEM: "não tem certeza" sem fonte com a busca ligada pede uma segunda tentativa. */
+    @Test
+    public void insisteNaBuscaSoQuandoFaltouBusca() {
+        Veredito semFonte = new Veredito(Veredito.Rotulo.NAO_TEM_CERTEZA, "", java.util.List.of(),
+                "", "", 0, 0);
+        Veredito comFonte = new Veredito(Veredito.Rotulo.NAO_TEM_CERTEZA, "",
+                java.util.List.of(new Veredito.Fonte("t", "u")), "", "", 0, 0);
+        Veredito incoerente = new Veredito(Veredito.Rotulo.INCOERENTE, "", java.util.List.of(),
+                "", "", 0, 0);
+        assertTrue(Prompts.deveInsistir(semFonte, true));
+        assertFalse(Prompts.deveInsistir(semFonte, false));
+        assertFalse(Prompts.deveInsistir(comFonte, true));
+        assertFalse(Prompts.deveInsistir(incoerente, true));
+        assertTrue(Prompts.checagemInsistindo("X").endsWith(Prompts.checagem("X")));
+    }
+
     @Test
     public void modoDeNomeDesconhecidoViraManual() {
         assertEquals(Modo.MANUAL, Modo.deNome("qualquer"));

@@ -37,6 +37,23 @@ public class ClienteModeloIntegracaoTest {
         assertEquals(v.respostaDoModelo, Veredito.Rotulo.INCOERENTE, v.rotulo);
     }
 
+    /**
+     * O print do ENEM (texto do OCR já limpo). Com a busca ligada, saiu "incoerente" 6 de 6
+     * vezes em 09/12/2026; sem a busca, "não tem certeza". Se o modelo ficar sem certeza sem
+     * buscar, o Vero tem de ter pedido a segunda tentativa.
+     */
+    @Test
+    public void enemComBuscaNaoFicaSemCertezaSemTentarDeNovo() {
+        Veredito v = ClienteModelo.checar(gemini(), "Seguir\n(X) O Cristianismo é\numa religião "
+                + "que\nremete a uma\ndesordem moral.\nResposta certa à\nquestão 52 do ENEM\n2026!\n"
+                + "É desanimador ser professora\nneste país!", "teste");
+        assertTrue(v.respostaDoModelo, v.buscaLigada);
+        assertTrue(v.respostaDoModelo, v.rotulo != Veredito.Rotulo.ERRO);
+        if (v.rotulo == Veredito.Rotulo.NAO_TEM_CERTEZA && v.fontes.isEmpty()) {
+            assertEquals(2, v.tentativas);
+        }
+    }
+
     @Test
     public void triagemSeparaBoatoDeConversa() throws Exception {
         Provedor p = gemini();

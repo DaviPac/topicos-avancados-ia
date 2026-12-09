@@ -57,8 +57,11 @@ public final class LimpezaDeTexto {
         for (Linha l : linhas) {
             String t = l.texto == null ? "" : l.texto.trim().replaceAll("\\s+", " ");
             if (t.isEmpty() || t.equals(anterior)) continue;
-            boolean manter = !regras
-                    || (l.confianca < 0 || l.confianca >= CONFIANCA_MINIMA) && pareceTexto(t);
+            boolean confiavel = l.confianca < 0 || l.confianca >= CONFIANCA_MINIMA;
+            // o OCR quebra o post em linhas curtas: "questão 52 do ENEM" / "2026!". Uma linha só
+            // de número, bem lida, é continuação do texto (um ano, um valor) e não pode sumir
+            boolean numeroBemLido = soNumero(t) && (l.confianca < 0 || l.confianca >= 80);
+            boolean manter = !regras || confiavel && (pareceTexto(t) || numeroBemLido);
             if (manter && modelo != null) {
                 try {
                     manter = modelo.manter(t);
@@ -71,6 +74,10 @@ public final class LimpezaDeTexto {
             anterior = t;
         }
         return new Resultado(fica.toString().trim(), sai);
+    }
+
+    static boolean soNumero(String linha) {
+        return linha.matches("(R\\$|US\\$|\\$|€)? ?[\\d.,:/%!?()\\-]{1,12}") && linha.matches(".*\\d.*");
     }
 
     /** Separa um texto corrido em linhas sem confiança (para textos que não vieram do OCR). */

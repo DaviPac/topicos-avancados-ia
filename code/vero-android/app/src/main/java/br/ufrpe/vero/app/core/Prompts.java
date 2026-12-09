@@ -12,6 +12,20 @@ public final class Prompts {
                 + textoDoPost;
     }
 
+    /**
+     * Segunda tentativa, quando o modelo respondeu "não tem certeza" sem buscar: o tec mostrou
+     * que a busca é opcional para o modelo, e sem ela um post recente fica sem resposta.
+     */
+    public static String checagemInsistindo(String textoDoPost) {
+        return "Antes de responder, faça pelo menos uma busca na internet sobre a afirmação "
+                + "principal do post. " + checagem(textoDoPost);
+    }
+
+    /** Vale a segunda tentativa: havia busca, o modelo não buscou e ficou sem certeza. */
+    public static boolean deveInsistir(Veredito v, boolean buscaLigada) {
+        return buscaLigada && v.rotulo == Veredito.Rotulo.NAO_TEM_CERTEZA && v.fontes.isEmpty();
+    }
+
     /** Para provedores sem busca na internet: o modelo julga só com o que sabe. */
     public static String checagemSemBusca(String textoDoPost) {
         return "Sem acesso à internet, com o que você sabe, diga se o post abaixo é: "
