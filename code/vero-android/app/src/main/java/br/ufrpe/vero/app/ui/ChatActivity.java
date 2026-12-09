@@ -106,7 +106,13 @@ public final class ChatActivity extends Activity implements Humor.Ouvinte {
         entrada.setFocusableInTouchMode(true);
         barra.addView(entrada, new LinearLayout.LayoutParams(0, -2, 1));
         TextView enviar = Componentes.botaoPrincipal(this, "↑", v -> enviar(entrada.getText().toString()));
-        barra.addView(enviar, Componentes.margens(this, 8, 0, 0, 0));
+        // largura do próprio botão: com MATCH_PARENT (o "margens") ele tomava a barra inteira e
+        // o campo de texto, que tem largura 0 e peso 1, sumia
+        enviar.setPadding(0, 0, 0, 0);
+        enviar.setTextSize(20);
+        LinearLayout.LayoutParams lpEnviar = new LinearLayout.LayoutParams(dp(52), dp(52));
+        lpEnviar.setMargins(dp(8), 0, 0, 0);
+        barra.addView(enviar, lpEnviar);
         return barra;
     }
 
