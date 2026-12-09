@@ -51,6 +51,32 @@ triagem e conversa). A aba **Modelos** lista os provedores e permite trocar o qu
   - compatível com OpenAI (`/chat/completions`). Esse protocolo não tem uma busca padrão, então
     o modelo julga só com o que sabe e o veredito sai sem fontes.
 
+## limpeza do texto e o Laya
+
+O OCR costuma ler bem o texto principal do post, mas a barra de status, os ícones e os botões
+saem tortos ("18:04 4 BG + DN BS al NI%D"). Antes de mandar o texto à checagem, o Vero limpa
+**linha por linha**, e nunca reescreve uma palavra:
+
+1. **Limpeza básica** (ligada por padrão): tira as linhas a que o próprio Tesseract deu
+   confiança baixa e as linhas que não parecem texto. Uma linha parece texto quando tem uma
+   palavra de 3 ou mais letras e quando metade dos pedaços tem cara de palavra.
+2. **Limpeza pelo Laya** (opcional, aba **Modos**): o
+   [Laya multilíngue](https://huggingface.co/litert-community/Laya-Multilingual-LiteRT)
+   responde, para cada linha, "é texto de verdade, e não lixo de OCR ou botão?". Ele roda no
+   celular, pelo LiteRT.
+
+O Laya é um classificador, não um gerador: ele só decide quais linhas ficam e não tem como
+inventar texto. O mesmo modelo faz a **triagem do automático** no celular, que é o passo 4b
+do `va2/flx.md`; na aba **Modos**, a triagem pode ser Laya, modelo na nuvem ou só regras.
+
+São ~680 MB baixados do Hugging Face quando você toca em **Baixar**, no cartão do Laya da
+aba **Modelos**. Cada arquivo tem o tamanho e o SHA-256 conferidos, numa revisão fixa. O
+código do Laya em `app/src/main/java/com/laya/` é o exemplo Android oficial (Apache-2.0),
+copiado sem mudanças.
+
+**Detalhes** de cada veredito mostram o print em cinza que o Vero leu, o texto enviado (já
+limpo) e o texto bruto do OCR. Assim dá para ver quando a leitura saiu errada.
+
 ## modos
 
 | modo | o que dispara a checagem | precisa de |
@@ -126,4 +152,12 @@ ambiente (`set -a && . ../../segredos.env && set +a`). Sem a chave, eles são pu
   reduzir esse gasto.
 - **O OCR lê "por"**, como no tec. A aba **Modos** tem a opção "por+eng" para posts em inglês, que
   foi o erro apontado no § 3 do tec.
-- **Telas protegidas** (bancos, vídeos com DRM) saem pretas no print.
+- **Telas protegidas** (bancos, vídeos com DRM) saem pretas no print. O próprio Vero do
+  notch também sai preto, de propósito (`FLAG_SECURE`), para não entrar no OCR.
+- **O Laya não foi rodado aqui.** Não baixei os 680 MB nem tenho um celular conectado. O
+  publicador validou o Laya só no Galaxy S26 e no Pixel 11 Pro, e não em português. As
+  perguntas da limpeza e da triagem estão em português e não têm medição de acerto. Se o
+  Laya falhar no aparelho, a limpeza fica só com as regras, e a triagem volta para o modelo
+  na nuvem ou para as regras.
+- **Só arm64.** O APK traz só as bibliotecas `arm64-v8a`, as únicas que o LiteRT do Laya
+  tem. O S23 é arm64.

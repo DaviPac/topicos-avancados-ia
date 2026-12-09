@@ -40,6 +40,8 @@ final class PaginaModelos implements MainActivity.Pagina {
             new Provedores(a).restaurarGemini();
             atualizar();
         }), Componentes.margens(a, 0, 10, 0, 0));
+        tela.addView(Componentes.secao(a, "No celular"));
+        tela.addView(CartaoDoLaya.criar(a, () -> { }));
         return tela;
     }
 

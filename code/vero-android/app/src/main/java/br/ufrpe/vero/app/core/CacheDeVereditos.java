@@ -19,8 +19,12 @@ public final class CacheDeVereditos {
         this.limiar = limiar;
     }
 
+    /** Textos com poucas palavras (menus, lixo) parecem demais entre si para reaproveitar. */
+    static final int MINIMO_DE_PALAVRAS = 8;
+
     public synchronized Veredito procurar(String texto) {
         Set<String> p = DetectorDeMudanca.palavras(texto);
+        if (p.size() < MINIMO_DE_PALAVRAS) return null;
         for (Map.Entry<Set<String>, Veredito> e : itens.entrySet()) {
             if (DetectorDeMudanca.semelhanca(e.getKey(), p) >= limiar) return e.getValue();
         }
@@ -29,6 +33,7 @@ public final class CacheDeVereditos {
 
     public synchronized void guardar(String texto, Veredito v) {
         if (v.rotulo == Veredito.Rotulo.ERRO) return;
+        if (DetectorDeMudanca.palavras(texto).size() < MINIMO_DE_PALAVRAS) return;
         itens.put(DetectorDeMudanca.palavras(texto), v);
         while (itens.size() > capacidade) {
             itens.remove(itens.keySet().iterator().next());

@@ -13,6 +13,7 @@ import android.widget.Toast;
 import br.ufrpe.vero.app.captura.CapturaPorAcessibilidade;
 import br.ufrpe.vero.app.captura.CapturaPorProjecao;
 import br.ufrpe.vero.app.captura.Capturador;
+import br.ufrpe.vero.app.captura.TextoDaTela;
 import br.ufrpe.vero.app.core.Estado;
 import br.ufrpe.vero.app.core.Veredito;
 import br.ufrpe.vero.app.ui.ChatActivity;
@@ -109,22 +110,30 @@ public final class VeroServico extends Service implements Checador.Ouvinte {
     /** Esconde o Vero do notch, tira o print e manda para o checador. */
     void checarAgora(String origem, String textoExtra) {
         if (checador.ocupado()) return;
+        // nunca checa as telas do próprio Vero (era daí que vinha "confirmado" sobre a interface)
+        if (getPackageName().equals(TextoDaTela.primeiroPlano())) {
+            if ("manual".equals(origem)) avisar("Abra o post que você quer checar e toque no Vero de novo.");
+            return;
+        }
+        final String extra = textoExtra != null ? textoExtra : TextoDaTela.textoAtual(15_000);
         Capturador cap = porAcessibilidade.disponivel() ? porAcessibilidade
                 : porProjecao.disponivel() ? porProjecao : null;
         if (cap == null) {
-            if (textoExtra != null) checador.checar(null, textoExtra, origem, this);
+            if (extra != null) checador.checar(null, extra, origem, this);
             else avisar("Sem como tirar print: ligue a acessibilidade do Vero ou autorize a gravação de tela.");
             return;
         }
+        notch.fechar();
         notch.ficarInvisivel(true);
+        // espera o Android desenhar a tela sem o Vero antes do print
         principal.postDelayed(() -> cap.capturar((print, erro) -> principal.post(() -> {
             notch.ficarInvisivel(false);
             if (print == null) {
                 if (!"intervalo".equals(origem)) avisar("Print falhou: " + erro);
                 return;
             }
-            checador.checar(print, textoExtra, origem, this);
-        })), 150);
+            checador.checar(print, extra, origem, this);
+        })), 300);
     }
 
     @Override
@@ -157,6 +166,7 @@ public final class VeroServico extends Service implements Checador.Ouvinte {
         Humor.publicar(Estado.DORMINDO, "");
         porProjecao.parar();
         checador.fechar();
+        LayaLocal.fechar();
         super.onDestroy();
     }
 

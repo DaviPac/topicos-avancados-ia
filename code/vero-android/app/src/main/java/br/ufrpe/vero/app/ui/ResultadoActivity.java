@@ -56,8 +56,25 @@ public final class ResultadoActivity extends Activity {
             }
             t.addView(Componentes.secao(this, "Resposta do modelo"));
             t.addView(bloco(v.respostaDoModelo));
-            t.addView(Componentes.secao(this, "Texto lido da tela"));
+            t.addView(Componentes.secao(this, "Texto enviado à checagem (já limpo)"));
             t.addView(bloco(v.textoLido));
+            if (v.imagem != null && !v.imagem.isEmpty() && new java.io.File(v.imagem).isFile()) {
+                t.addView(Componentes.secao(this, "O print que o Vero leu"));
+                android.widget.ImageView img = new android.widget.ImageView(this);
+                img.setImageBitmap(android.graphics.BitmapFactory.decodeFile(v.imagem));
+                img.setAdjustViewBounds(true);
+                img.setBackground(Tema.fundo(Tema.CARTAO, dp(16)));
+                img.setClipToOutline(true);
+                t.addView(img, Componentes.margens(this, 0, 0, 0, 0));
+            }
+            if (v.textoBruto != null && !v.textoBruto.isEmpty() && !v.textoBruto.equals(v.textoLido)) {
+                t.addView(Componentes.secao(this, "Texto bruto do OCR (antes da limpeza)"));
+                TextView bruto = Componentes.legenda(this, v.textoBruto);
+                bruto.setTextIsSelectable(true);
+                LinearLayout c = Componentes.cartao(this);
+                c.addView(bruto);
+                t.addView(c);
+            }
         }
         t.addView(Componentes.botao(this, "Fechar", x -> finish()), Componentes.margens(this, 0, 20, 0, 0));
         ScrollView s = new ScrollView(this);

@@ -14,12 +14,50 @@ public final class Config {
         p = c.getSharedPreferences("vero", Context.MODE_PRIVATE);
     }
 
-    public boolean triagemPorModelo() {
-        return p.getBoolean("triagemPorModelo", true);
+    /** Quem faz a triagem do modo automático. */
+    public enum Triagem {
+        LAYA("Laya no celular", "sem rede, ~50 ms; precisa baixar o modelo (680 MB)"),
+        NUVEM("Modelo pequeno na nuvem", "o modelo de triagem do provedor ativo, ~1 s"),
+        REGRAS("Só regras", "palavras como \"urgente\" e \"compartilhe\"; sem modelo");
+
+        public final String titulo;
+        public final String descricao;
+
+        Triagem(String titulo, String descricao) {
+            this.titulo = titulo;
+            this.descricao = descricao;
+        }
     }
 
-    public void setTriagemPorModelo(boolean b) {
-        p.edit().putBoolean("triagemPorModelo", b).apply();
+    public Triagem triagem() {
+        String padrao = p.getBoolean("triagemPorModelo", true) ? "NUVEM" : "REGRAS";
+        try {
+            return Triagem.valueOf(p.getString("triagem", padrao));
+        } catch (IllegalArgumentException e) {
+            return Triagem.NUVEM;
+        }
+    }
+
+    public void setTriagem(Triagem t) {
+        p.edit().putString("triagem", t.name()).apply();
+    }
+
+    /** Limpeza básica do OCR (confiança do Tesseract e regras), ligada por padrão. */
+    public boolean limpezaBasica() {
+        return p.getBoolean("limpezaBasica", true);
+    }
+
+    public void setLimpezaBasica(boolean b) {
+        p.edit().putBoolean("limpezaBasica", b).apply();
+    }
+
+    /** Limpeza linha a linha pelo Laya, antes de mandar à API. Desligada por padrão. */
+    public boolean limpezaPorLaya() {
+        return p.getBoolean("limpezaPorLaya", false);
+    }
+
+    public void setLimpezaPorLaya(boolean b) {
+        p.edit().putBoolean("limpezaPorLaya", b).apply();
     }
 
     public Modo modo() {

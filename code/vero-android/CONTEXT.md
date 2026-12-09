@@ -37,6 +37,13 @@
   - `ProvedorActivity`, `ChatActivity`, `ResultadoActivity`.
   - `Permissoes`, `PermissaoProjecaoActivity`, `CompartilharActivity`, `BlocoRapido`.
 
+- `com/laya/`: o exemplo Android oficial do Laya (Kotlin, Apache-2.0, com `LICENSE` e
+  `NOTICE`), copiado sem mudanças. É código de terceiros: fica fora da regra das ~200 linhas
+  e não se edita.
+- `core/LimpezaDeTexto`: a limpeza linha a linha do OCR (regras + modelo opcional).
+- `servico/LayaLocal` e `servico/BaixadorDoLaya`: o Laya no app e o download dele.
+- `servico/Prints`: os prints em cinza das últimas checagens, para o "Detalhes".
+
 ## regras
 
 - Nenhuma chave vai para o git. A do Gemini vem do `segredos.env` e entra no `BuildConfig`;
@@ -47,3 +54,5 @@
 - As fontes vêm sempre dos metadados da busca, e não do texto do modelo: o tec mostrou que o
   link escrito pelo modelo pode ser inventado.
 - Quem trabalha publica o `Estado` no `Humor`, e a interface só escuta.
+- O Vero nunca checa as telas dele mesmo: a janela do notch é `FLAG_SECURE`, e o serviço
+  confere o app em primeiro plano antes do print.

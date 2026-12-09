@@ -17,6 +17,7 @@ final class PaginaModos implements MainActivity.Pagina {
     private final Config config;
     private LinearLayout lista;
     private TextView intervalo;
+    private LinearLayout triagens;
 
     PaginaModos(MainActivity a) {
         this.a = a;
@@ -42,18 +43,55 @@ final class PaginaModos implements MainActivity.Pagina {
         linha.addView(intervalo);
         linha.addView(Componentes.pilula(a, "+", v -> mudarIntervalo(1)));
         ajustes.addView(linha);
-        ajustes.addView(chave("Triagem por modelo pequeno", "no automático; desligado usa regras "
-                + "locais, sem rede", config.triagemPorModelo(), config::setTriagemPorModelo));
         ajustes.addView(chave("OCR também em inglês", "por+eng: lê melhor posts em inglês",
                 config.idiomasOcr().contains("eng"),
                 b -> config.setIdiomasOcr(b ? "por+eng" : "por")));
         tela.addView(ajustes);
+
+        tela.addView(Componentes.secao(a, "Limpeza do texto lido"));
+        LinearLayout limpeza = Componentes.cartao(a);
+        limpeza.addView(Componentes.legenda(a, "Antes de mandar à checagem, o Vero tira do OCR as "
+                + "linhas tortas (barra de status, ícones, botões). Só tira linhas; nunca reescreve "
+                + "o que o post diz."));
+        limpeza.addView(chave("Limpeza básica", "a confiança do Tesseract em cada linha e regras "
+                + "simples; rápida, sem modelo", config.limpezaBasica(), config::setLimpezaBasica));
+        boolean temLaya = br.ufrpe.vero.app.servico.LayaLocal.instalado(a);
+        limpeza.addView(chave("Limpeza pelo Laya, no celular", temLaya
+                        ? "o modelo local olha cada linha e tira o que não é texto de verdade"
+                        : "baixe o Laya na aba Modelos para ligar",
+                config.limpezaPorLaya(), config::setLimpezaPorLaya));
+        tela.addView(limpeza);
+
+        tela.addView(Componentes.secao(a, "Triagem do automático"));
+        LinearLayout triagem = Componentes.cartao(a);
+        triagem.addView(Componentes.legenda(a, "Quem decide se a tela nova vale uma checagem."));
+        triagens = Componentes.coluna(a);
+        triagem.addView(triagens);
+        tela.addView(triagem);
         return tela;
     }
 
     @Override
     public void atualizar() {
         intervalo.setText(config.intervaloSegundos() + " s");
+        triagens.removeAllViews();
+        for (Config.Triagem t : Config.Triagem.values()) {
+            boolean escolhida = config.triagem() == t;
+            TextView op = Componentes.texto(a, (escolhida ? "● " : "○ ") + t.titulo);
+            if (escolhida) op.setTextColor(Tema.ACENTO);
+            op.setPadding(0, a.dp(10), 0, 0);
+            triagens.addView(op);
+            TextView d = Componentes.legenda(a, t.descricao);
+            d.setPadding(a.dp(22), 0, 0, 0);
+            triagens.addView(d);
+            View.OnClickListener escolher = v -> {
+                config.setTriagem(t);
+                if (VeroServico.rodando()) VeroServico.enviar(a, VeroServico.ACAO_INICIAR);
+                atualizar();
+            };
+            op.setOnClickListener(escolher);
+            d.setOnClickListener(escolher);
+        }
         lista.removeAllViews();
         for (Modo m : Modo.values()) lista.addView(cartao(m), Componentes.margens(a, 0, 10, 0, 0));
     }

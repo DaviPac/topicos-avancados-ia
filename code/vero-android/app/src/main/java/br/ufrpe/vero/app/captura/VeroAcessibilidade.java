@@ -33,7 +33,12 @@ public final class VeroAcessibilidade extends AccessibilityService {
     @Override
     public void onAccessibilityEvent(AccessibilityEvent e) {
         CharSequence pacote = e.getPackageName();
-        if (pacote == null || ignorar(pacote.toString())) return;
+        if (pacote == null) return;
+        if (e.getEventType() == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED
+                && !doSistema(pacote.toString())) {
+            TextoDaTela.publicarPrimeiroPlano(pacote.toString());
+        }
+        if (ignorar(pacote.toString())) return;
         pacoteAtual = pacote.toString();
         if (e.getEventType() == AccessibilityEvent.TYPE_VIEW_SCROLLED) {
             TextoDaTela.publicarRolagem();
@@ -43,13 +48,21 @@ public final class VeroAcessibilidade extends AccessibilityService {
     }
 
     private boolean ignorar(String pacote) {
-        return pacote.equals(getPackageName()) || pacote.equals("com.android.systemui")
-                || pacote.contains("inputmethod") || pacote.contains("keyboard");
+        return pacote.equals(getPackageName()) || doSistema(pacote);
+    }
+
+    private static boolean doSistema(String pacote) {
+        return pacote.equals("com.android.systemui") || pacote.contains("inputmethod")
+                || pacote.contains("keyboard");
     }
 
     private void lerTela() {
         AccessibilityNodeInfo raiz = getRootInActiveWindow();
-        if (raiz == null) return;
+        // a leitura é atrasada: se nesse meio-tempo a tela ativa virou a do próprio Vero,
+        // não publica (era assim que a interface do Vero entrava como "texto da tela")
+        if (raiz == null || raiz.getPackageName() == null
+                || ignorar(raiz.getPackageName().toString())) return;
+        pacoteAtual = raiz.getPackageName().toString();
         StringBuilder sb = new StringBuilder();
         juntarTexto(raiz, sb);
         String texto = sb.toString().trim();

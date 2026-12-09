@@ -51,6 +51,15 @@ public class DetectorDeMudancaTest {
         assertNull(c.procurar("um texto completamente diferente sobre outro assunto qualquer"));
     }
 
+    /** Tela com pouco texto (menu, lixo de OCR) não reaproveita veredito: era um "confirmado" falso. */
+    @Test
+    public void cacheIgnoraTextoCurto() {
+        CacheDeVereditos c = new CacheDeVereditos(2, 0.85);
+        Veredito v = new Veredito(Veredito.Rotulo.CONFIRMADO, "", new ArrayList<>(), "", "x", 0, 0);
+        c.guardar("Checar Conversar Detalhes confirmado", v);
+        assertNull(c.procurar("Checar Conversar Detalhes confirmado"));
+    }
+
     @Test
     public void cacheNaoGuardaErro() {
         CacheDeVereditos c = new CacheDeVereditos(2, 0.85);
@@ -62,9 +71,11 @@ public class DetectorDeMudancaTest {
     public void cacheDescartaOMaisAntigo() {
         CacheDeVereditos c = new CacheDeVereditos(1, 0.85);
         Veredito v = new Veredito(Veredito.Rotulo.CONFIRMADO, "", new ArrayList<>(), "", "x", 0, 0);
-        c.guardar("primeiro texto sobre vacina obrigatoria", v);
-        c.guardar("segundo texto sobre eleicao municipal", v);
-        assertNull(c.procurar("primeiro texto sobre vacina obrigatoria"));
-        assertEquals(v, c.procurar("segundo texto sobre eleicao municipal"));
+        String um = "primeiro texto sobre vacina obrigatoria nas escolas publicas do estado";
+        String dois = "segundo texto sobre eleicao municipal com urna eletronica fraudada agora";
+        c.guardar(um, v);
+        c.guardar(dois, v);
+        assertNull(c.procurar(um));
+        assertEquals(v, c.procurar(dois));
     }
 }
