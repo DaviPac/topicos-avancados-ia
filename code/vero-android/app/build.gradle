@@ -1,5 +1,6 @@
 plugins {
     id "com.android.application"
+    id "org.jetbrains.kotlin.android"
 }
 
 // a chave do Gemini vem do segredos.env da raiz do workspace (gitignorado) e entra só no
@@ -35,10 +36,22 @@ android {
     androidResources {
         noCompress "traineddata"
     }
+
+    // o Laya (LiteRT) só tem bibliotecas para arm64; o S23 é arm64
+    defaultConfig.ndk { abiFilters "arm64-v8a" }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
+    }
 }
 
 dependencies {
     implementation "cz.adaptech.tesseract4android:tesseract4android:4.9.0"
+    // Laya (modelo local de triagem e limpeza do texto), pelo LiteRT; código em com.laya
+    implementation "com.google.ai.edge.litert:litert:2.2.0"
+    implementation "androidx.annotation:annotation:1.9.1"
     testImplementation "junit:junit:4.13.2"
     testImplementation "org.json:json:20240303"
 }

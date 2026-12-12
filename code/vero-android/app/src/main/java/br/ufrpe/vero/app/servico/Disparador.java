@@ -8,11 +8,12 @@ import java.util.concurrent.Executors;
 
 import br.ufrpe.vero.app.captura.TextoDaTela;
 import br.ufrpe.vero.app.core.DetectorDeMudanca;
+import br.ufrpe.vero.app.core.Estado;
 import br.ufrpe.vero.app.core.Modo;
 import br.ufrpe.vero.app.core.Triagem;
 import br.ufrpe.vero.app.core.TriagemLocal;
 
-/** Decide quando checar, conforme o modo. O manual (lupa) vale em todos os modos. */
+/** Decide quando checar, conforme o modo. O toque no Vero do notch vale em todos os modos. */
 final class Disparador implements TextoDaTela.Ouvinte {
 
     private static final long PARADA_DE_ROLAGEM_MS = 2500;
@@ -36,8 +37,17 @@ final class Disparador implements TextoDaTela.Ouvinte {
     void iniciar(Modo modo) {
         this.modo = modo;
         ativo = true;
-        triagem = config.triagemPorModelo()
-                ? new TriagemPorModelo(checador.gemini()) : new TriagemLocal(60);
+        switch (config.triagem()) {
+            case LAYA:
+                triagem = LayaLocal.instalado(servico) ? LayaLocal.triagem(servico)
+                        : new TriagemPorModelo(checador.provedores());
+                break;
+            case REGRAS:
+                triagem = new TriagemLocal(60);
+                break;
+            default:
+                triagem = new TriagemPorModelo(checador.provedores());
+        }
         if (modo == Modo.INTERVALO || modo == Modo.INTERVALO_MUDANCA) {
             handler.postDelayed(tique, config.intervaloSegundos() * 1000L);
         }
@@ -59,7 +69,8 @@ final class Disparador implements TextoDaTela.Ouvinte {
             if (modo == Modo.INTERVALO) {
                 servico.checarAgora("intervalo", null);
             } else {
-                String texto = TextoDaTela.ultimoTexto();
+                String texto = TextoDaTela.textoAtual(Long.MAX_VALUE);
+                if (texto == null) texto = "";
                 // ocupado: não registra a tela, para ela ser checada no próximo tique
                 if (!texto.isEmpty() && !checador.ocupado() && mudanca.mudou(texto)) {
                     servico.checarAgora("intervalo", texto);
@@ -87,8 +98,8 @@ final class Disparador implements TextoDaTela.Ouvinte {
 
     private void checarAposRolagem() {
         if (!ativo) return;
-        String texto = TextoDaTela.ultimoTexto();
-        if (!texto.isEmpty() && !checador.ocupado() && mudanca.mudou(texto)) {
+        String texto = TextoDaTela.textoAtual(Long.MAX_VALUE);
+        if (texto != null && !checador.ocupado() && mudanca.mudou(texto)) {
             servico.checarAgora("rolagem", texto);
         }
     }
@@ -97,7 +108,12 @@ final class Disparador implements TextoDaTela.Ouvinte {
     private void avaliarAutomatico(String texto) {
         if (checador.ocupado() || !mudanca.mudou(texto)) return;
         triagemExecutor.execute(() -> {
-            if (!ativo || !triagem.deveChecar(texto)) return;
+            if (!ativo) return;
+            Humor.publicar(Estado.PENSANDO, "com " + triagem.nome());
+            if (!triagem.deveChecar(texto)) {
+                Humor.publicar(Estado.OCIOSO, "nada que valha checar");
+                return;
+            }
             handler.post(() -> {
                 if (ativo) servico.checarAgora("automatico", texto);
             });

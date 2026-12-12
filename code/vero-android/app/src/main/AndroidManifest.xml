@@ -11,7 +11,7 @@
     <application
         android:label="Vero"
         android:icon="@android:drawable/ic_menu_search"
-        android:theme="@android:style/Theme.Material.Light.DarkActionBar">
+        android:theme="@android:style/Theme.Material.NoActionBar">
 
         <activity android:name=".ui.MainActivity" android:exported="true">
             <intent-filter>
@@ -21,6 +21,11 @@
         </activity>
 
         <activity android:name=".ui.ResultadoActivity" android:exported="false" />
+        <activity android:name=".ui.ProvedorActivity" android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".ui.ChatActivity" android:exported="false"
+            android:label="Conversar com o Vero"
+            android:windowSoftInputMode="adjustResize" />
 
         <activity
             android:name=".ui.PermissaoProjecaoActivity"
@@ -50,7 +55,7 @@
             android:foregroundServiceType="mediaProjection|specialUse">
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="Mantém a lupa flutuante que checa o conteúdo da tela a pedido do usuário" />
+                android:value="Mantém o Vero no notch, checando o conteúdo da tela a pedido do usuário" />
         </service>
 
         <service

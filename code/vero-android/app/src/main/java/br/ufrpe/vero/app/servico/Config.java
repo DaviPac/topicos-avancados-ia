@@ -3,11 +3,10 @@ package br.ufrpe.vero.app.servico;
 import android.content.Context;
 import android.content.SharedPreferences;
 
-import br.ufrpe.vero.app.BuildConfig;
 import br.ufrpe.vero.app.core.Modo;
 
 /** As escolhas do usuário, guardadas no aparelho. */
-public final class Config implements ClienteGemini.Ajustes {
+public final class Config {
 
     private final SharedPreferences p;
 
@@ -15,42 +14,50 @@ public final class Config implements ClienteGemini.Ajustes {
         p = c.getSharedPreferences("vero", Context.MODE_PRIVATE);
     }
 
-    @Override
-    public String chave() {
-        String k = p.getString("chave", "");
-        return k.isEmpty() ? BuildConfig.GEMINI_KEY_PADRAO : k;
+    /** Quem faz a triagem do modo automático. */
+    public enum Triagem {
+        LAYA("Laya no celular", "sem rede, ~50 ms; precisa baixar o modelo (680 MB)"),
+        NUVEM("Modelo pequeno na nuvem", "o modelo de triagem do provedor ativo, ~1 s"),
+        REGRAS("Só regras", "palavras como \"urgente\" e \"compartilhe\"; sem modelo");
+
+        public final String titulo;
+        public final String descricao;
+
+        Triagem(String titulo, String descricao) {
+            this.titulo = titulo;
+            this.descricao = descricao;
+        }
     }
 
-    public void setChave(String k) {
-        p.edit().putString("chave", k.trim()).apply();
+    public Triagem triagem() {
+        String padrao = p.getBoolean("triagemPorModelo", true) ? "NUVEM" : "REGRAS";
+        try {
+            return Triagem.valueOf(p.getString("triagem", padrao));
+        } catch (IllegalArgumentException e) {
+            return Triagem.NUVEM;
+        }
     }
 
-    /** Modelo da checagem: o mesmo do tec. */
-    @Override
-    public String modelo() {
-        return p.getString("modelo", "gemini-4-hydrogen");
+    public void setTriagem(Triagem t) {
+        p.edit().putString("triagem", t.name()).apply();
     }
 
-    public void setModelo(String m) {
-        p.edit().putString("modelo", m.trim()).apply();
+    /** Limpeza básica do OCR (confiança do Tesseract e regras), ligada por padrão. */
+    public boolean limpezaBasica() {
+        return p.getBoolean("limpezaBasica", true);
     }
 
-    /** Modelo pequeno da triagem do modo automático. */
-    @Override
-    public String modeloTriagem() {
-        return p.getString("modeloTriagem", "gemini-3.5-flash-lite");
+    public void setLimpezaBasica(boolean b) {
+        p.edit().putBoolean("limpezaBasica", b).apply();
     }
 
-    public void setModeloTriagem(String m) {
-        p.edit().putString("modeloTriagem", m.trim()).apply();
+    /** Limpeza linha a linha pelo Laya, antes de mandar à API. Desligada por padrão. */
+    public boolean limpezaPorLaya() {
+        return p.getBoolean("limpezaPorLaya", false);
     }
 
-    public boolean triagemPorModelo() {
-        return p.getBoolean("triagemPorModelo", true);
-    }
-
-    public void setTriagemPorModelo(boolean b) {
-        p.edit().putBoolean("triagemPorModelo", b).apply();
+    public void setLimpezaPorLaya(boolean b) {
+        p.edit().putBoolean("limpezaPorLaya", b).apply();
     }
 
     public Modo modo() {

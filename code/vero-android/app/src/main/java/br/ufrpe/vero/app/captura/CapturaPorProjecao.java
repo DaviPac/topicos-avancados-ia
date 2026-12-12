@@ -27,6 +27,7 @@ public final class CapturaPorProjecao implements Capturador {
     private VirtualDisplay tela;
     private ImageReader leitor;
     private HandlerThread thread;
+    private Image ultimo;
 
     public CapturaPorProjecao(Context contexto) {
         this.contexto = contexto.getApplicationContext();
@@ -49,7 +50,17 @@ public final class CapturaPorProjecao implements Capturador {
         }, h);
         DisplayMetrics dm = contexto.getResources().getDisplayMetrics();
         leitor = ImageReader.newInstance(dm.widthPixels, dm.heightPixels,
-                PixelFormat.RGBA_8888, 2);
+                PixelFormat.RGBA_8888, 3);
+        // consome cada quadro na hora e guarda só o mais novo: sem isso a fila do ImageReader
+        // enche, a tela virtual para de mandar quadros e o "print" vira uma tela antiga
+        leitor.setOnImageAvailableListener(r -> {
+            Image novo = r.acquireLatestImage();
+            if (novo == null) return;
+            synchronized (this) {
+                if (ultimo != null) ultimo.close();
+                ultimo = novo;
+            }
+        }, h);
         tela = projecao.createVirtualDisplay("vero", dm.widthPixels, dm.heightPixels,
                 dm.densityDpi, DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR,
                 leitor.getSurface(), null, h);
@@ -66,16 +77,11 @@ public final class CapturaPorProjecao implements Capturador {
             resultado.pronto(null, "gravação de tela não autorizada");
             return;
         }
-        Image img = leitor.acquireLatestImage();
-        if (img == null) {
-            resultado.pronto(null, "a tela ainda não mandou nenhum quadro");
-            return;
+        Bitmap copia;
+        synchronized (this) {
+            copia = ultimo == null ? null : paraBitmap(ultimo);
         }
-        try {
-            resultado.pronto(paraBitmap(img), null);
-        } finally {
-            img.close();
-        }
+        resultado.pronto(copia, copia == null ? "a tela ainda não mandou nenhum quadro" : null);
     }
 
     private static Bitmap paraBitmap(Image img) {
@@ -86,8 +92,11 @@ public final class CapturaPorProjecao implements Capturador {
         int sobra = plano.getRowStride() - passoPixel * largura;
         Bitmap b = Bitmap.createBitmap(largura + sobra / passoPixel, img.getHeight(),
                 Bitmap.Config.ARGB_8888);
+        buf.rewind();
         b.copyPixelsFromBuffer(buf);
-        return Bitmap.createBitmap(b, 0, 0, largura, img.getHeight());
+        Bitmap recorte = Bitmap.createBitmap(b, 0, 0, largura, img.getHeight());
+        if (recorte != b) b.recycle();
+        return recorte;
     }
 
     public void parar() {
@@ -96,6 +105,10 @@ public final class CapturaPorProjecao implements Capturador {
     }
 
     private void liberar() {
+        synchronized (this) {
+            if (ultimo != null) ultimo.close();
+            ultimo = null;
+        }
         if (tela != null) tela.release();
         if (leitor != null) leitor.close();
         if (thread != null) thread.quitSafely();

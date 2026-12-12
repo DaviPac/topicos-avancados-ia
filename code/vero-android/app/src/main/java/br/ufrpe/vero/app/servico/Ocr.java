@@ -7,12 +7,17 @@ import android.graphics.ColorMatrix;
 import android.graphics.ColorMatrixColorFilter;
 import android.graphics.Paint;
 
+import com.googlecode.tesseract.android.ResultIterator;
 import com.googlecode.tesseract.android.TessBaseAPI;
 
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.util.ArrayList;
+import java.util.List;
+
+import br.ufrpe.vero.app.core.LimpezaDeTexto;
 
 /**
  * OCR do print com o Tesseract (Tesseract4Android), depois de passar a imagem para tons de
@@ -28,14 +33,40 @@ public final class Ocr {
         this.contexto = contexto.getApplicationContext();
     }
 
-    public String ler(Bitmap print, String idiomas) throws Exception {
+    /** O que saiu de um print: o texto bruto, as linhas com a confiança e a imagem em cinza. */
+    public static final class Leitura {
+        public final String bruto;
+        public final List<LimpezaDeTexto.Linha> linhas;
+        public final Bitmap cinza;
+
+        Leitura(String bruto, List<LimpezaDeTexto.Linha> linhas, Bitmap cinza) {
+            this.bruto = bruto;
+            this.linhas = linhas;
+            this.cinza = cinza;
+        }
+    }
+
+    /** Lê o print. Quem chama recicla o leitura.cinza quando não precisar mais dele. */
+    public Leitura ler(Bitmap print, String idiomas) throws Exception {
         if (tess == null || !idiomas.equals(idiomasCarregados)) iniciar(idiomas);
         Bitmap cinza = tonsDeCinza(print);
         tess.setImage(cinza);
         String texto = tess.getUTF8Text();
+        List<LimpezaDeTexto.Linha> linhas = new ArrayList<>();
+        ResultIterator it = tess.getResultIterator();
+        if (it != null) {
+            int nivel = TessBaseAPI.PageIteratorLevel.RIL_TEXTLINE;
+            it.begin();
+            do {
+                String linha = it.getUTF8Text(nivel);
+                if (linha != null) linhas.add(new LimpezaDeTexto.Linha(linha.trim(), it.confidence(nivel)));
+            } while (it.next(nivel));
+            it.delete();
+        }
         tess.clear();
-        cinza.recycle();
-        return texto == null ? "" : texto.trim();
+        String bruto = texto == null ? "" : texto.trim();
+        if (linhas.isEmpty()) linhas = LimpezaDeTexto.linhas(bruto);
+        return new Leitura(bruto, linhas, cinza);
     }
 
     /** O mesmo que Image.convert('L') do Pillow, feito com uma ColorMatrix sem saturação. */

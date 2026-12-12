@@ -60,7 +60,7 @@ public final class Notificador {
                 : v.fontes.size() + " fonte(s): " + v.fontes.get(0).titulo;
         nm.notify(ID_VEREDITO, new Notification.Builder(c, CANAL_VEREDITO)
                 .setSmallIcon(android.R.drawable.ic_menu_search)
-                .setContentTitle("Lupa: " + v.rotulo.texto)
+                .setContentTitle("Vero: " + v.rotulo.texto)
                 .setContentText(resumo)
                 .setContentIntent(abrir)
                 .setAutoCancel(true)

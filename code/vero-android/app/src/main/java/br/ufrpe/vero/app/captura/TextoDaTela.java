@@ -21,6 +21,8 @@ public final class TextoDaTela {
     private static volatile String ultimoTexto = "";
     private static volatile String ultimoPacote = "";
     private static volatile long ultimaRolagem = 0;
+    private static volatile long quandoLeu = 0;
+    private static volatile String primeiroPlano = "";
 
     private TextoDaTela() {
     }
@@ -45,9 +47,29 @@ public final class TextoDaTela {
         return ultimaRolagem;
     }
 
+    /** O app em primeiro plano (inclusive o próprio Vero), pela acessibilidade; "" se não sabe. */
+    public static String primeiroPlano() {
+        return primeiroPlano;
+    }
+
+    static void publicarPrimeiroPlano(String pacote) {
+        primeiroPlano = pacote;
+    }
+
+    /**
+     * O texto da tela, só se ele é do app que está na frente agora e foi lido há pouco;
+     * senão null. Evita checar com o texto de uma tela que já saiu.
+     */
+    public static String textoAtual(long validadeMs) {
+        boolean fresco = System.currentTimeMillis() - quandoLeu <= validadeMs;
+        boolean mesmoApp = primeiroPlano.isEmpty() || primeiroPlano.equals(ultimoPacote);
+        return fresco && mesmoApp && !ultimoTexto.isEmpty() ? ultimoTexto : null;
+    }
+
     static void publicar(String pacote, String texto) {
         ultimoPacote = pacote;
         ultimoTexto = texto;
+        quandoLeu = System.currentTimeMillis();
         for (Ouvinte o : ouvintes) o.telaNova(pacote, texto);
     }
 

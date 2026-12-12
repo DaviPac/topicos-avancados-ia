@@ -42,6 +42,12 @@ public final class Veredito {
     public final String origem;
     public final long quando;
     public final long duracaoMs;
+    /** Diagnóstico: o texto do OCR antes da limpeza e o print em cinza que foi lido. */
+    public String textoBruto = "";
+    public String imagem = "";
+    /** Se o provedor tinha a busca na internet ligada, e quantas vezes o modelo foi chamado. */
+    public boolean buscaLigada = false;
+    public int tentativas = 1;
 
     public Veredito(Rotulo rotulo, String respostaDoModelo, List<Fonte> fontes,
                     String textoLido, String origem, long quando, long duracaoMs) {
@@ -71,7 +77,11 @@ public final class Veredito {
                 .put("texto", textoLido)
                 .put("origem", origem)
                 .put("quando", quando)
-                .put("duracao", duracaoMs);
+                .put("duracao", duracaoMs)
+                .put("bruto", textoBruto)
+                .put("imagem", imagem)
+                .put("buscaLigada", buscaLigada)
+                .put("tentativas", tentativas);
     }
 
     public static Veredito deJson(JSONObject o) throws JSONException {
@@ -81,8 +91,13 @@ public final class Veredito {
             JSONObject f = lista.getJSONObject(i);
             fontes.add(new Fonte(f.optString("titulo"), f.optString("link")));
         }
-        return new Veredito(Rotulo.valueOf(o.getString("rotulo")), o.optString("resposta"),
+        Veredito v = new Veredito(Rotulo.valueOf(o.getString("rotulo")), o.optString("resposta"),
                 fontes, o.optString("texto"), o.optString("origem"),
                 o.optLong("quando"), o.optLong("duracao"));
+        v.textoBruto = o.optString("bruto");
+        v.imagem = o.optString("imagem");
+        v.buscaLigada = o.optBoolean("buscaLigada", false);
+        v.tentativas = o.optInt("tentativas", 1);
+        return v;
     }
 }
